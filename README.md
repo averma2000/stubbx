@@ -15,6 +15,15 @@ StubbX connects farmers, agricultural machine owners, and biogas buyers through 
 - npm 10 or later
 - A Supabase project
 
+## Local environment
+
+Copy the root `.env.example` values into these local files (do not commit either file):
+
+- `apps/web/.env.local` — set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `apps/mobile/.env` — set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+
+Use the project's **publishable** key. Never use a secret or service-role key in browser or mobile code.
+
 ## Development
 
 ```bash
@@ -27,12 +36,12 @@ Run the mobile app with `npm run dev:mobile`.
 ## Supabase setup
 
 1. Create a Supabase project.
-2. Copy `.env.example` to the relevant app-local environment file.
-3. Set the public Supabase URL and publishable/anon key.
-4. Apply the SQL migration in `supabase/migrations`.
-5. Configure phone authentication and an SMS provider before testing real OTP delivery.
+2. Apply `supabase/migrations/0001_initial_schema.sql` to the project if the schema has not already been created.
+3. Enable Phone sign-in in Authentication → Sign In / Providers.
+4. Configure a supported SMS provider before requesting real OTPs.
+5. For Indian phone numbers, use E.164 format (`+91XXXXXXXXXX`) and follow applicable TRAI DLT requirements.
 
-Never put a Supabase service-role key in a client app.
+The migration enables RLS on all nine public application tables. It creates user-scoped profile/detail policies and role-checked marketplace policies.
 
 ## Product roles
 
@@ -40,6 +49,11 @@ Never put a Supabase service-role key in a client app.
 - `machine_owner` — lists agricultural equipment and manages rental requests
 - `biogas_buyer` — discovers straw and places purchase requests
 
-## Status
+## Current implementation
 
-This repository is the initial development scaffold. The dashboards, OTP onboarding, marketplace workflows, payments, identity verification, logistics, moderation, and production deployment still need implementation and testing.
+- Web and mobile role selection and phone OTP screens
+- Supabase browser and mobile client helpers
+- Authenticated dashboard shells
+- Initial marketplace database schema and RLS
+
+Marketplace listing CRUD, order and booking workflows, payments, identity verification, logistics, moderation, and production deployment still require implementation and testing.
