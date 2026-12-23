@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { UserRole } from "@stubbx/shared";
 import { createClient } from "@/lib/supabase/client";
@@ -86,7 +87,7 @@ export default function Dashboard() {
     router.refresh();
   }
 
-  async function submitStraw(event: React.FormEvent<HTMLFormElement>) {
+  async function submitStraw(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!profile) return;
     const form = event.currentTarget;
@@ -112,7 +113,7 @@ export default function Dashboard() {
     form.reset(); setNotice("Your straw listing is live."); setPage("listings"); await loadData();
   }
 
-  async function submitMachine(event: React.FormEvent<HTMLFormElement>) {
+  async function submitMachine(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!profile) return;
     const form = event.currentTarget;
@@ -137,7 +138,7 @@ export default function Dashboard() {
     form.reset(); setNotice("Your machine is now listed."); setPage("listings"); await loadData();
   }
 
-  async function submitOrder(event: React.FormEvent<HTMLFormElement>) {
+  async function submitOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!profile || !orderTarget) return;
     const values = new FormData(event.currentTarget);
@@ -156,7 +157,7 @@ export default function Dashboard() {
     setOrderTarget(null); setNotice("Purchase request sent to the farmer."); setPage("requests"); await loadData();
   }
 
-  async function submitBooking(event: React.FormEvent<HTMLFormElement>) {
+  async function submitBooking(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!profile || !bookingTarget) return;
     const values = new FormData(event.currentTarget);
@@ -200,7 +201,7 @@ export default function Dashboard() {
     if (error) setNotice(error.message); else { setNotice("Listing status updated."); await loadData(); }
   }
 
-  async function saveProfile(event: React.FormEvent<HTMLFormElement>) {
+  async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!profile) return;
     const values = new FormData(event.currentTarget);
