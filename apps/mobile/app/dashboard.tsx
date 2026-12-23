@@ -142,7 +142,6 @@ export default function Dashboard() {
   const tabs: { key: Tab; label: string }[] = profile.role === "farmer"
     ? [
         { key: "overview", label: "Farm home" },
-        { key: "straw", label: "Browse straw" },
         { key: "machines", label: "Find machines" },
         { key: "listings", label: "My straw" },
         { key: "activity", label: "Buyer orders" },
@@ -150,7 +149,6 @@ export default function Dashboard() {
     : profile.role === "machine_owner"
       ? [
           { key: "overview", label: "Owner home" },
-          { key: "machines", label: "Find machines" },
           { key: "listings", label: "My machines" },
           { key: "activity", label: "Rental bookings" },
         ]
@@ -186,7 +184,7 @@ export default function Dashboard() {
           {profile.role === "farmer" ? <Pressable style={s.quick} onPress={() => setTab("listings")}><Text style={s.quickIcon}>＋</Text><View style={s.quickCopy}><Text style={s.quickTitle}>List your straw</Text><Text style={s.quickHint}>Offer crop residue to nearby buyers.</Text></View></Pressable> : null}
           {profile.role === "machine_owner" ? <Pressable style={s.quick} onPress={() => setTab("listings")}><Text style={s.quickIcon}>＋</Text><View style={s.quickCopy}><Text style={s.quickTitle}>List a machine</Text><Text style={s.quickHint}>Make your equipment available for rent.</Text></View></Pressable> : null}
           {profile.role === "biogas_buyer" ? <Pressable style={s.quick} onPress={() => setTab("straw")}><Text style={s.quickIcon}>⌕</Text><View style={s.quickCopy}><Text style={s.quickTitle}>Find straw</Text><Text style={s.quickHint}>Browse crop-residue listings.</Text></View></Pressable> : null}
-          <Pressable style={s.quick} onPress={() => setTab("machines")}><Text style={s.quickIcon}>🚜</Text><View style={s.quickCopy}><Text style={s.quickTitle}>Find farm machinery</Text><Text style={s.quickHint}>Explore equipment available nearby.</Text></View></Pressable>
+          {profile.role !== "machine_owner" ? <Pressable style={s.quick} onPress={() => setTab("machines")}><Text style={s.quickIcon}>🚜</Text><View style={s.quickCopy}><Text style={s.quickTitle}>Find farm machinery</Text><Text style={s.quickHint}>Explore equipment available nearby.</Text></View></Pressable> : null}
           <Pressable style={s.quick} onPress={() => setTab("activity")}><Text style={s.quickIcon}>⇄</Text><View style={s.quickCopy}><Text style={s.quickTitle}>Track orders and bookings</Text><Text style={s.quickHint}>Review requests and their status.</Text></View></Pressable>
         </> : null}
 

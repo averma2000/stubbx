@@ -230,14 +230,14 @@ export default function Dashboard() {
 
   const unread = notifications.filter((item) => !item.read_at).length;
   const navItems: PageKey[] = profile.role === "farmer"
-    ? ["overview", "straw", "machines", "listings", "requests", "profile"]
+    ? ["overview", "machines", "listings", "requests", "profile"]
     : profile.role === "machine_owner"
-      ? ["overview", "machines", "listings", "requests", "profile"]
+      ? ["overview", "listings", "requests", "profile"]
       : ["overview", "straw", "machines", "requests", "profile"];
   const navLabel = (item: PageKey) => {
     const labels: Record<UserRole, Record<PageKey, string>> = {
-      farmer: { overview: "Farm overview", straw: "Browse straw", machines: "Find machinery", listings: "My straw", requests: "Buyer orders", profile: "My profile" },
-      machine_owner: { overview: "Owner overview", straw: "Browse straw", machines: "Find machinery", listings: "My machines", requests: "Rental bookings", profile: "My profile" },
+      farmer: { overview: "Farm overview", straw: "Buy straw", machines: "Find machinery", listings: "My straw", requests: "Buyer orders", profile: "My profile" },
+      machine_owner: { overview: "Owner overview", straw: "Buy straw", machines: "Find machinery", listings: "My machines", requests: "Rental bookings", profile: "My profile" },
       biogas_buyer: { overview: "Buyer overview", straw: "Buy straw", machines: "Find machinery", listings: "My listings", requests: "My requests", profile: "My profile" },
     };
     return labels[profile.role][item];
@@ -293,8 +293,8 @@ export default function Dashboard() {
                 {profile.role === "farmer" ? <button className="action-card" onClick={() => setPage("listings")}><span>＋</span><strong>List your straw</strong><small>Offer crop residue to nearby buyers.</small><b>Open listings →</b></button> : null}
                 {profile.role === "machine_owner" ? <button className="action-card" onClick={() => setPage("listings")}><span>＋</span><strong>List a machine</strong><small>Make your equipment available for rent.</small><b>Open listings →</b></button> : null}
                 {profile.role === "biogas_buyer" ? <button className="action-card" onClick={() => setPage("straw")}><span>⌕</span><strong>Find straw</strong><small>Browse active crop-residue listings.</small><b>Browse marketplace →</b></button> : null}
-                <button className="action-card" onClick={() => setPage("machines")}><span>🚜</span><strong>Find farm machinery</strong><small>Explore available equipment near you.</small><b>Browse machines →</b></button>
-                <button className="action-card" onClick={() => setPage("requests")}><span>⇄</span><strong>Track requests</strong><small>Follow your orders and bookings.</small><b>View activity →</b></button>
+                {profile.role !== "machine_owner" ? <button className="action-card" onClick={() => setPage("machines")}><span>🚜</span><strong>Find farm machinery</strong><small>Explore available equipment near you.</small><b>Browse machines →</b></button> : null}
+                <button className="action-card" onClick={() => setPage("requests")}><span>⇄</span><strong>{profile.role === "machine_owner" ? "Review rental bookings" : profile.role === "farmer" ? "Review buyer orders" : "Track requests"}</strong><small>{profile.role === "machine_owner" ? "Respond to requests for your listed equipment." : profile.role === "farmer" ? "Accept orders and prepare straw for pickup." : "Follow your purchase and rental requests."}</small><b>View activity →</b></button>
               </div>
               <div className="section-heading recent-heading"><div><span className="card-kicker">RECENT UPDATES</span><h2>Your notifications</h2></div><button className="inline-link" onClick={() => setPage("requests")}>View activity →</button></div>
               <div className="notice-list">
