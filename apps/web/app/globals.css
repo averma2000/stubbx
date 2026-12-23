@@ -1,0 +1,306 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
+
+:root {
+  --ink: #17271f;
+  --muted: #738078;
+  --green: #286344;
+  --line: #e5eae5;
+  --paper: #f8faf7;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "DM Sans", sans-serif;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.shell {
+  max-width: 1120px;
+  min-height: 100vh;
+  margin: auto;
+  padding: 28px 48px;
+  display: flex;
+  flex-direction: column;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  font: 800 27px Manrope, sans-serif;
+  letter-spacing: -1.5px;
+}
+
+.brand > span:last-child {
+  color: #6b9a62;
+}
+
+.brandmark {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-right: 8px;
+  border-radius: 10px;
+  background: var(--green);
+  color: white;
+  font-size: 18px;
+}
+
+.navtag,
+.eyebrow,
+.step {
+  color: #718176;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+}
+
+.hero {
+  width: min(100%, 650px);
+  margin: 78px auto 56px;
+}
+
+.eyebrow {
+  color: var(--green);
+}
+
+h1 {
+  margin: 22px 0;
+  font: 800 clamp(42px, 7vw, 68px) / 1.08 Manrope, sans-serif;
+  letter-spacing: -3px;
+}
+
+h1 em {
+  color: #6b9666;
+  font-style: normal;
+}
+
+.intro {
+  max-width: 510px;
+  color: #69766d;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.rolehead {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  margin: 46px 0 18px;
+}
+
+.rolehead h2 {
+  margin: 0 0 6px;
+  font: 700 19px Manrope, sans-serif;
+}
+
+.rolehead p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.step {
+  letter-spacing: 1px;
+}
+
+.roles {
+  display: grid;
+  gap: 12px;
+}
+
+.role {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: white;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.role:hover,
+.role-selected {
+  border-color: #8eae8d;
+  box-shadow: 0 10px 24px #1e3b1c0d;
+}
+
+.role:hover {
+  transform: translateY(-2px);
+}
+
+.role-selected {
+  outline: 2px solid #dce9d9;
+}
+
+.roleicon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 13px;
+  background: #f0f5ee;
+  font-size: 24px;
+}
+
+.roletxt {
+  display: grid;
+  flex: 1;
+  gap: 5px;
+}
+
+.roletxt strong {
+  font: 700 15px Manrope, sans-serif;
+}
+
+.roletxt small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.arrow {
+  color: #8a9a8d;
+  font-size: 22px;
+}
+
+.phone-panel {
+  margin-top: 24px;
+}
+
+.phone-panel label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.phone-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: white;
+}
+
+.country-code {
+  padding-left: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.phone-row input {
+  min-width: 0;
+  flex: 1;
+  padding: 10px 0;
+  border: 0;
+  outline: 0;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.continue {
+  padding: 12px 17px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--green);
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.continue:disabled {
+  background: #9eaaa2;
+  cursor: not-allowed;
+}
+
+.secure {
+  margin-top: 14px;
+  color: #7b887e;
+  font-size: 11px;
+}
+
+.secure span {
+  margin-right: 6px;
+  color: var(--green);
+}
+
+.notice {
+  padding: 12px 14px;
+  border: 1px solid #dce9d9;
+  border-radius: 10px;
+  background: #f0f5ee;
+  color: #315c3e;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  color: #8a958c;
+  font-size: 11px;
+}
+
+@media (max-width: 600px) {
+  .shell {
+    padding: 22px 20px;
+  }
+
+  .hero {
+    margin: 58px auto 42px;
+  }
+
+  h1 {
+    letter-spacing: -2px;
+  }
+
+  .rolehead {
+    margin-top: 38px;
+  }
+
+  .navtag {
+    font-size: 8px;
+  }
+
+  .phone-row {
+    flex-wrap: wrap;
+  }
+
+  .phone-row input {
+    width: calc(100% - 90px);
+  }
+
+  .continue {
+    width: 100%;
+  }
+
+  footer span:last-child {
+    display: none;
+  }
+}
