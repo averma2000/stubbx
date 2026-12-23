@@ -31,7 +31,7 @@ export default function Home() {
   }
 
   async function sendOtp() {
-    if (!role) { setMessage("Choose your role to continue."); return; }
+    if (mode === "signup" && !role) { setMessage("Choose your role to create your account."); return; }
     if (!/^[6-9]\d{9}$/.test(phone)) { setMessage("Enter a valid 10-digit Indian mobile number."); return; }
     setBusy(true);
     setMessage("");
@@ -68,6 +68,11 @@ export default function Home() {
         if (!role) throw new Error("Choose an account type and try again.");
         const { error: insertError } = await supabase.from("profiles").insert({ id: data.user.id, phone: number, role });
         if (insertError) throw insertError;
+      } else if (mode === "signup" && role && profile.role !== role) {
+        const registeredAs = roles.find((item) => item.role === profile.role)?.title || profile.role;
+        const requestedAs = roles.find((item) => item.role === role)?.title || role;
+        await supabase.auth.signOut();
+        throw new Error("This number already has a " + registeredAs + " account. Log in to that account, or use a different test number to create a " + requestedAs + " account.");
       }
       router.replace("/dashboard");
     } catch (error) {
@@ -92,15 +97,17 @@ export default function Home() {
               <Pressable onPress={() => changeMode("login")} style={[s.tab, mode === "login" && s.activeTab]}><Text style={[s.tabText, mode === "login" && s.activeTabText]}>Log in</Text></Pressable>
               <Pressable onPress={() => changeMode("signup")} style={[s.tab, mode === "signup" && s.activeTab]}><Text style={[s.tabText, mode === "signup" && s.activeTabText]}>Create account</Text></Pressable>
             </View>
-            <Text style={s.label}>I am a…</Text>
-            {roles.map((item) => <Pressable key={item.role} onPress={() => { setRole(item.role); setMessage(""); }} style={[s.role, role === item.role && s.roleSelected]}>
-              <Text style={s.roleIcon}>{item.icon}</Text>
-              <View style={s.roleCopy}><Text style={s.roleTitle}>{item.title}</Text><Text style={s.roleDetail}>{item.detail}</Text></View>
-              <Text style={s.roleCheck}>{role === item.role ? "✓" : "＋"}</Text>
-            </Pressable>)}
+            {mode === "signup" ? <>
+              <Text style={s.label}>I am a…</Text>
+              {roles.map((item) => <Pressable key={item.role} onPress={() => { setRole(item.role); setMessage(""); }} style={[s.role, role === item.role && s.roleSelected]}>
+                <Text style={s.roleIcon}>{item.icon}</Text>
+                <View style={s.roleCopy}><Text style={s.roleTitle}>{item.title}</Text><Text style={s.roleDetail}>{item.detail}</Text></View>
+                <Text style={s.roleCheck}>{role === item.role ? "✓" : "＋"}</Text>
+              </Pressable>)}
+            </> : <Text style={s.existingRoleNote}>Your account type is already saved with your mobile number. We’ll open the correct StubbX workspace after verification.</Text>}
             <Text style={s.label}>Mobile number</Text>
             <View style={s.phoneRow}><Text style={s.prefix}>🇮🇳  +91</Text><TextInput style={s.phoneInput} keyboardType="number-pad" autoComplete="tel-national" maxLength={10} placeholder="98765 43210" value={phone} onChangeText={(value) => { setPhone(value.replace(/\D/g, "").slice(0, 10)); setMessage(""); }} /></View>
-            <Pressable disabled={!role || phone.length !== 10 || busy} onPress={sendOtp} style={[s.primary, (!role || phone.length !== 10 || busy) && s.disabled]}><Text style={s.primaryText}>{busy ? "Sending code…" : mode === "login" ? "Send login OTP  →" : "Create account with OTP  →"}</Text></Pressable>
+            <Pressable disabled={(mode === "signup" && !role) || phone.length !== 10 || busy} onPress={sendOtp} style={[s.primary, ((mode === "signup" && !role) || phone.length !== 10 || busy) && s.disabled]}><Text style={s.primaryText}>{busy ? "Sending code…" : mode === "login" ? "Send login OTP  →" : "Create account with OTP  →"}</Text></Pressable>
           </> : <>
             <View style={s.numberBadge}><Text style={s.numberText}>+91 {phone}</Text></View>
             <Text style={s.label}>6-digit verification code</Text>
@@ -131,6 +138,7 @@ const s = StyleSheet.create({
   cardKicker: { color: "#286344", fontSize: 9, fontWeight: "800", letterSpacing: 1.3 },
   cardTitle: { color: "#17271f", fontSize: 22, fontWeight: "800", marginTop: 9 },
   hint: { color: "#738078", fontSize: 11, lineHeight: 17, marginTop: 5 },
+  existingRoleNote: { color: "#58705b", backgroundColor: "#f1f6ee", borderWidth: 1, borderColor: "#e3ecdf", borderRadius: 10, padding: 12, fontSize: 10, lineHeight: 16, marginTop: 16 },
   tabs: { flexDirection: "row", padding: 4, borderRadius: 10, backgroundColor: "#f1f5ef", marginTop: 18, marginBottom: 18 },
   tab: { flex: 1, padding: 10, borderRadius: 8, alignItems: "center" },
   activeTab: { backgroundColor: "#fff" },

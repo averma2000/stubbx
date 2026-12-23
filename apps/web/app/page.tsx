@@ -27,8 +27,8 @@ export default function Home() {
   const [busy, setBusy] = useState(false);
 
   async function sendOtp() {
-    if (!role) {
-      setMessage("Choose Farmer, Machine owner or Biogas plant to continue.");
+    if (mode === "signup" && !role) {
+      setMessage("Choose Farmer, Machine owner or Biogas plant to create your account.");
       return;
     }
     if (!/^[6-9]\d{9}$/.test(phone)) {
@@ -94,6 +94,11 @@ export default function Home() {
           role,
         });
         if (insertError) throw insertError;
+      } else if (mode === "signup" && role && profile.role !== role) {
+        const registeredAs = roles.find((item) => item.role === profile.role)?.title || profile.role;
+        const requestedAs = roles.find((item) => item.role === role)?.title || role;
+        await supabase.auth.signOut();
+        throw new Error(`This number already has a ${registeredAs} account. Log in to that account, or use a different test number to create a ${requestedAs} account.`);
       }
 
       router.replace("/dashboard");
@@ -138,7 +143,7 @@ export default function Home() {
             <div>
               <span className="card-kicker">WELCOME TO STUBBX</span>
               <h2>{step === "phone" ? "Let’s get you started." : "Check your phone."}</h2>
-              <p>{step === "phone" ? "Choose your role and enter your mobile number." : "Enter the one-time code to continue."}</p>
+              <p>{step === "phone" ? (mode === "signup" ? "Choose your role and enter your mobile number." : "Enter the mobile number linked to your StubbX account.") : "Enter the one-time code to continue."}</p>
             </div>
             <span className="auth-leaf">✳</span>
           </div>
@@ -150,22 +155,30 @@ export default function Home() {
                 <button type="button" role="tab" aria-selected={mode === "signup"} className={mode === "signup" ? "active" : ""} onClick={() => changeMode("signup")}>Create account</button>
               </div>
 
-              <div className="field-label-row"><label>I am a…</label><span>SELECT ONE</span></div>
-              <div className="role-options">
-                {roles.map((item) => (
-                  <button
-                    key={item.role}
-                    type="button"
-                    className={"role-option " + (role === item.role ? "selected" : "")}
-                    aria-pressed={role === item.role}
-                    onClick={() => { setRole(item.role); setMessage(""); }}
-                  >
-                    <span className="role-option-icon">{item.icon}</span>
-                    <span className="role-option-copy"><strong>{item.title}</strong><small>{item.detail}</small></span>
-                    <span className="role-option-check">{role === item.role ? "✓" : "＋"}</span>
-                  </button>
-                ))}
-              </div>
+              {mode === "signup" ? (
+                <>
+                  <div className="field-label-row"><label>I am a…</label><span>SELECT ONE</span></div>
+                  <div className="role-options">
+                    {roles.map((item) => (
+                      <button
+                        key={item.role}
+                        type="button"
+                        className={"role-option " + (role === item.role ? "selected" : "")}
+                        aria-pressed={role === item.role}
+                        onClick={() => { setRole(item.role); setMessage(""); }}
+                      >
+                        <span className="role-option-icon">{item.icon}</span>
+                        <span className="role-option-copy"><strong>{item.title}</strong><small>{item.detail}</small></span>
+                        <span className="role-option-check">{role === item.role ? "✓" : "＋"}</span>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <div className="existing-role-note">
+                  Your account type is already saved with your mobile number. We’ll open the correct StubbX workspace after verification.
+                </div>
+              )}
 
               <label className="input-label" htmlFor="phone">Mobile number</label>
               <div className="phone-input-wrap">
@@ -180,7 +193,7 @@ export default function Home() {
                   onChange={(event) => { setPhone(event.target.value.replace(/\D/g, "").slice(0, 10)); setMessage(""); }}
                 />
               </div>
-              <button className="primary-action" type="button" onClick={sendOtp} disabled={!role || phone.length !== 10 || busy}>
+              <button className="primary-action" type="button" onClick={sendOtp} disabled={(mode === "signup" && !role) || phone.length !== 10 || busy}>
                 {busy ? "Sending code…" : mode === "login" ? "Send login OTP" : "Create account with OTP"}
                 <span>→</span>
               </button>
