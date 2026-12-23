@@ -96,10 +96,10 @@ export default function Dashboard() {
 
   function requestStraw(item: Straw) {
     if (!profile) return;
-    Alert.alert("Request straw", item.title + "\n1 tonne · " + cash(item.price_per_tonne) + " per tonne", [
+    Alert.alert("Request straw", item.title + "\n" + Math.min(1, Number(item.quantity_tonnes)) + " tonne · " + cash(item.price_per_tonne) + " per tonne", [
       { text: "Cancel", style: "cancel" },
       { text: "Send request", onPress: async () => {
-        const { error } = await createClient().from("straw_orders").insert({ listing_id: item.id, buyer_id: profile.id, quantity_tonnes: 1, agreed_price_per_tonne: item.price_per_tonne, status: "requested" });
+        const { error } = await createClient().from("straw_orders").insert({ listing_id: item.id, buyer_id: profile.id, quantity_tonnes: Math.min(1, Number(item.quantity_tonnes)), agreed_price_per_tonne: item.price_per_tonne, status: "requested" });
         if (error) setMessage(error.message); else { setMessage("Purchase request sent."); setTab("activity"); await load(); }
       } },
     ]);

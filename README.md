@@ -1,13 +1,13 @@
 # StubbX
 
-StubbX connects farmers, agricultural machine owners, and biogas buyers through two marketplaces: crop-residue trading and farm-equipment rentals.
+StubbX connects farmers, agricultural machine owners, and biogas plants through two local marketplaces: crop-residue trading and farm-equipment rentals.
 
 ## Repository structure
 
-- `apps/web` — responsive Next.js web app
-- `apps/mobile` — Expo / React Native app
-- `packages/shared` — shared role and domain types
-- `supabase/migrations` — PostgreSQL schema and row-level security
+- \`apps/web\` — responsive Next.js web application
+- \`apps/mobile\` — Expo / React Native application
+- \`packages/shared\` — shared role and domain types
+- \`supabase/migrations\` — PostgreSQL schema and row-level security
 
 ## Prerequisites
 
@@ -17,43 +17,88 @@ StubbX connects farmers, agricultural machine owners, and biogas buyers through 
 
 ## Local environment
 
-Copy the root `.env.example` values into these local files (do not commit either file):
+Copy the root \`.env.example\` values into these local files. Do not commit them:
 
-- `apps/web/.env.local` — set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-- `apps/mobile/.env` — set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- \`apps/web/.env.local\`
+- \`apps/mobile/.env\`
 
-Use the project's **publishable** key. Never use a secret or service-role key in browser or mobile code.
+Use the project's **publishable** key in browser and mobile applications. Never expose a secret or service-role key in client code.
 
-## Development
+On Windows PowerShell, if the execution policy blocks \`npm.ps1\`, use \`npm.cmd\` for the commands below.
 
-```bash
+## Run the web application
+
+From the repository root:
+
+\`\`\`bash
 npm install
 npm run dev:web
-```
+\`\`\`
 
-Run the mobile app with `npm run dev:mobile`.
+Open [http://localhost:3000](http://localhost:3000).
 
-## Supabase setup
+## Run the mobile application
 
-1. Create a Supabase project.
-2. Apply `supabase/migrations/0001_initial_schema.sql` to the project if the schema has not already been created.
-3. Enable Phone sign-in in Authentication → Sign In / Providers.
-4. Configure a supported SMS provider before requesting real OTPs.
-5. For Indian phone numbers, use E.164 format (`+91XXXXXXXXXX`) and follow applicable TRAI DLT requirements.
+From the repository root:
 
-The migration enables RLS on all nine public application tables. It creates user-scoped profile/detail policies and role-checked marketplace policies.
+\`\`\`bash
+npm run dev:mobile
+\`\`\`
 
-## Product roles
+Then open the project in Expo Go or an Android/iOS simulator.
 
-- `farmer` — lists crop residue and manages sales
-- `machine_owner` — lists agricultural equipment and manages rental requests
-- `biogas_buyer` — discovers straw and places purchase requests
+## Authentication
 
-## Current implementation
+StubbX uses Supabase Phone Auth with a 6-digit SMS OTP. The web and mobile clients support login and account creation for three roles:
 
-- Web and mobile role selection and phone OTP screens
-- Supabase browser and mobile client helpers
-- Authenticated dashboard shells
-- Initial marketplace database schema and RLS
+- \`farmer\`
+- \`machine_owner\`
+- \`biogas_buyer\`
 
-Marketplace listing CRUD, order and booking workflows, payments, identity verification, logistics, moderation, and production deployment still require implementation and testing.
+For development, configure Supabase **Test Phone Numbers and OTPs** with a fixed code and a future expiry date. Use the full country code without a plus sign in the dashboard entry (for example, \`91XXXXXXXXXX=123456\`). The app sends phone numbers in E.164 format, for example \`+91XXXXXXXXXX\`.
+
+A test number bypasses real SMS delivery. Remove test numbers before production. For real OTP delivery, configure a supported SMS provider and follow applicable Indian TRAI DLT requirements. Configure rate limits and CAPTCHA before opening sign-up to the public.
+
+## Marketplace workflows currently implemented
+
+### Farmer
+- Create and publish straw listings with crop, quantity, price, and pickup location
+- View and pause or reactivate own listings
+- Review purchase requests and accept, decline, mark ready for pickup, or complete an order
+
+### Machine owner
+- Publish machinery listings with machine type, location, and hourly/daily rates
+- Pause or reactivate equipment listings
+- Review booking requests, accept or decline, start rentals, and mark them completed
+
+### Biogas plant / buyer
+- Browse active straw listings
+- Search by crop, district, or state
+- Send purchase requests and track order status
+- Browse available machinery and request a booking
+
+### Shared
+- Role-based workspace navigation
+- Profile details (web)
+- Notifications area (web)
+- Authenticated access backed by Supabase Row Level Security
+
+## Database
+
+The initial schema contains nine public tables:
+
+- \`profiles\`
+- \`farmer_details\`
+- \`machine_details\`
+- \`buyer_details\`
+- \`straw_listings\`
+- \`machine_listings\`
+- \`straw_orders\`
+- \`machine_bookings\`
+- \`notifications\`
+
+The migration enables RLS and defines owner/role-scoped policies. Apply \`supabase/migrations/0001_initial_schema.sql\` only to a project where these tables do not already exist.
+
+## Still to build before production
+
+Payments and settlements, identity/business verification, delivery and logistics coordination, dispute handling, admin moderation, richer notification delivery, production SMS configuration, abuse controls, accessibility review, and end-to-end testing are not yet production-complete. Marketplace requests currently record intent and status; they do not charge or settle money.
