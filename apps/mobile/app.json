@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "StubbX",
+    "slug": "stubbx",
+    "scheme": "stubbx",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
