@@ -148,6 +148,19 @@ create policy "profile owner update"
   using (id = auth.uid())
   with check (id = auth.uid());
 
+-- Prevent a signed-in user from changing their account role after registration.
+create or replace function public.prevent_profile_role_change()
+returns trigger language plpgsql set search_path = public as $
+begin
+  if new.role is distinct from old.role and auth.uid() is not null then
+    raise exception 'Account role cannot be changed by the account owner';
+  end if;
+  return new;
+end;
+$;
+create trigger profiles_role_immutable before update on public.profiles
+for each row execute function public.prevent_profile_role_change();
+
 create policy "farmer details owner access"
   on public.farmer_details for all to authenticated
   using (user_id = auth.uid())
