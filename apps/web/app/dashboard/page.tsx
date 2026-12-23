@@ -229,7 +229,19 @@ export default function Dashboard() {
   }
 
   const unread = notifications.filter((item) => !item.read_at).length;
-  const navItems: PageKey[] = ["overview", "straw", "machines", "listings", "requests", "profile"];
+  const navItems: PageKey[] = profile.role === "farmer"
+    ? ["overview", "straw", "machines", "listings", "requests", "profile"]
+    : profile.role === "machine_owner"
+      ? ["overview", "machines", "listings", "requests", "profile"]
+      : ["overview", "straw", "machines", "requests", "profile"];
+  const navLabel = (item: PageKey) => {
+    const labels: Record<UserRole, Record<PageKey, string>> = {
+      farmer: { overview: "Farm overview", straw: "Browse straw", machines: "Find machinery", listings: "My straw", requests: "Buyer orders", profile: "My profile" },
+      machine_owner: { overview: "Owner overview", straw: "Browse straw", machines: "Find machinery", listings: "My machines", requests: "Rental bookings", profile: "My profile" },
+      biogas_buyer: { overview: "Buyer overview", straw: "Buy straw", machines: "Find machinery", listings: "My listings", requests: "My requests", profile: "My profile" },
+    };
+    return labels[profile.role][item];
+  };
 
   return (
     <main className="workspace">
@@ -240,7 +252,7 @@ export default function Dashboard() {
           {navItems.map((item) => (
             <button key={item} className={"sidebar-link " + (page === item ? "active" : "")} onClick={() => { setPage(item); setSearch(""); }}>
               <span className="sidebar-icon">{({ overview: "⌂", straw: "▤", machines: "🚜", listings: "▣", requests: "⇄", profile: "◉" } as Record<PageKey, string>)[item]}</span>
-              <span>{pageNames[item]}</span>
+              <span>{navLabel(item)}</span>
               {item === "requests" && (pendingOrders.length + pendingBookings.length) > 0 ? <b className="nav-count">{pendingOrders.length + pendingBookings.length}</b> : null}
             </button>
           ))}
@@ -253,10 +265,11 @@ export default function Dashboard() {
 
       <section className="workspace-main">
         <header className="workspace-topbar">
-          <div><span className="topbar-crumb">STUBBX /</span> {pageNames[page]}</div>
+          <div><span className="topbar-crumb">STUBBX /</span> {navLabel(page)}</div>
           <div className="topbar-right">
             <button className="notification-button" onClick={() => setPage("requests")} aria-label="Open activity">♧{unread > 0 ? <i>{unread}</i> : null}</button>
             <div className="user-chip"><span className="avatar">{(profile.full_name || roleNames[profile.role]).slice(0, 1).toUpperCase()}</span><span><strong>{profile.full_name || roleNames[profile.role]}</strong><small>{roleNames[profile.role]}</small></span></div>
+            <button type="button" className="topbar-signout" onClick={signOut} aria-label="Sign out of StubbX">↪ <span>Sign out</span></button>
           </div>
         </header>
 

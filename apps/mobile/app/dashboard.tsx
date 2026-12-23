@@ -139,17 +139,33 @@ export default function Dashboard() {
 
   if (!profile) return <SafeAreaView style={s.page}><Text style={s.loading}>{message || "Loading your StubbX workspace…"}</Text><Pressable onPress={() => router.replace("/")}><Text style={s.link}>Back to sign in</Text></Pressable></SafeAreaView>;
 
-  const tabs: { key: Tab; label: string }[] = [
-    { key: "overview", label: "Home" }, { key: "straw", label: "Straw" },
-    { key: "machines", label: "Machines" }, { key: "listings", label: "My listings" },
-    { key: "activity", label: "Activity" },
-  ];
+  const tabs: { key: Tab; label: string }[] = profile.role === "farmer"
+    ? [
+        { key: "overview", label: "Farm home" },
+        { key: "straw", label: "Browse straw" },
+        { key: "machines", label: "Find machines" },
+        { key: "listings", label: "My straw" },
+        { key: "activity", label: "Buyer orders" },
+      ]
+    : profile.role === "machine_owner"
+      ? [
+          { key: "overview", label: "Owner home" },
+          { key: "machines", label: "Find machines" },
+          { key: "listings", label: "My machines" },
+          { key: "activity", label: "Rental bookings" },
+        ]
+      : [
+          { key: "overview", label: "Buyer home" },
+          { key: "straw", label: "Buy straw" },
+          { key: "machines", label: "Find machines" },
+          { key: "activity", label: "My requests" },
+        ];
 
   return (
     <SafeAreaView style={s.page}>
       <View style={s.header}>
         <Text style={s.brand}>Stubb<Text style={s.green}>X</Text></Text>
-        <Pressable onPress={signOut}><Text style={s.signOut}>Sign out</Text></Pressable>
+        <Pressable accessibilityRole="button" onPress={signOut} style={s.signOutButton}><Text style={s.signOut}>↪ Sign out</Text></Pressable>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.nav} contentContainerStyle={s.navContent}>
         {tabs.map((item) => <Pressable key={item.key} onPress={() => { setTab(item.key); setSearch(""); }} style={[s.navTab, tab === item.key && s.navActive]}><Text style={[s.navText, tab === item.key && s.navActiveText]}>{item.label}</Text></Pressable>)}
@@ -229,6 +245,7 @@ const s = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 18, paddingVertical: 13, backgroundColor: "#fff" },
   brand: { color: "#17271f", fontSize: 22, fontWeight: "800" },
   green: { color: "#6b9666" },
+  signOutButton: { borderWidth: 1, borderColor: "#dfe8dc", backgroundColor: "#f7faf5", borderRadius: 9, paddingVertical: 9, paddingHorizontal: 11 },
   signOut: { color: "#286344", fontSize: 11, fontWeight: "800" },
   nav: { flexGrow: 0, backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: "#e7ece5" },
   navContent: { paddingHorizontal: 12, paddingBottom: 10, gap: 6 },
