@@ -278,27 +278,114 @@ export default function Dashboard() {
 
           {page === "overview" ? (
             <>
-              <div className="workspace-welcome">
-                <div><span className="eyebrow"><span className="eyebrow-dot" /> YOUR STUBBX WORKSPACE</span><h1>Good to have you here{profile.full_name ? ", " + profile.full_name.split(" ")[0] : ""}.</h1><p>{profile.role === "farmer" ? "Put your crop residue to work and manage your farm listings." : profile.role === "machine_owner" ? "Keep your equipment visible and manage incoming rental requests." : "Find straw suppliers and farm machinery for your operations."}</p></div>
-                <div className="welcome-stamp">🌾<small>LOCAL<br />FARM<br />NETWORK</small></div>
-              </div>
-              <div className="stat-grid">
-                <div className="stat-card"><span className="stat-icon green">▤</span><small>{profile.role === "farmer" ? "My straw listings" : profile.role === "machine_owner" ? "My machines" : "Straw available"}</small><strong>{profile.role === "farmer" ? ownStraw.length : profile.role === "machine_owner" ? ownMachines.length : marketStraw.length}</strong><span className="stat-foot">Across your network</span></div>
-                <div className="stat-card"><span className="stat-icon gold">🚜</span><small>{profile.role === "machine_owner" ? "Available machines" : "Machines to rent"}</small><strong>{profile.role === "machine_owner" ? ownMachines.filter((item) => item.available && item.status === "active").length : marketMachines.length}</strong><span className="stat-foot">Ready for the field</span></div>
-                <div className="stat-card"><span className="stat-icon blue">⇄</span><small>Pending requests</small><strong>{pendingOrders.length + pendingBookings.length}</strong><span className="stat-foot">Orders and bookings</span></div>
-                <div className="stat-card"><span className="stat-icon peach">✓</span><small>My activity</small><strong>{orders.filter((item) => item.buyer_id === profile.id).length + bookings.filter((item) => item.renter_id === profile.id).length}</strong><span className="stat-foot">Requests you have made</span></div>
-              </div>
-              <div className="section-heading"><div><span className="card-kicker">GET MOVING</span><h2>What would you like to do?</h2></div></div>
-              <div className="action-grid">
-                {profile.role === "farmer" ? <button className="action-card" onClick={() => setPage("listings")}><span>＋</span><strong>List your straw</strong><small>Offer crop residue to nearby buyers.</small><b>Open listings →</b></button> : null}
-                {profile.role === "machine_owner" ? <button className="action-card" onClick={() => setPage("listings")}><span>＋</span><strong>List a machine</strong><small>Make your equipment available for rent.</small><b>Open listings →</b></button> : null}
-                {profile.role === "biogas_buyer" ? <button className="action-card" onClick={() => setPage("straw")}><span>⌕</span><strong>Find straw</strong><small>Browse active crop-residue listings.</small><b>Browse marketplace →</b></button> : null}
-                {profile.role !== "machine_owner" ? <button className="action-card" onClick={() => setPage("machines")}><span>🚜</span><strong>Find farm machinery</strong><small>Explore available equipment near you.</small><b>Browse machines →</b></button> : null}
-                <button className="action-card" onClick={() => setPage("requests")}><span>⇄</span><strong>{profile.role === "machine_owner" ? "Review rental bookings" : profile.role === "farmer" ? "Review buyer orders" : "Track requests"}</strong><small>{profile.role === "machine_owner" ? "Respond to requests for your listed equipment." : profile.role === "farmer" ? "Accept orders and prepare straw for pickup." : "Follow your purchase and rental requests."}</small><b>View activity →</b></button>
-              </div>
-              <div className="section-heading recent-heading"><div><span className="card-kicker">RECENT UPDATES</span><h2>Your notifications</h2></div><button className="inline-link" onClick={() => setPage("requests")}>View activity →</button></div>
+              {profile.role === "farmer" ? (
+                <section className="role-dashboard farmer-dashboard">
+                  <div className="role-hero">
+                    <div className="role-hero-copy">
+                      <span className="role-overline">🌾 FARMER WORKSPACE · FIELD OPERATIONS</span>
+                      <h1>Make your harvest work harder.</h1>
+                      <p>List the straw left after harvest, connect with biogas buyers, and find farm machinery for your next season.</p>
+                      <div className="role-hero-actions">
+                        <button className="button-primary" onClick={() => setPage("listings")}>＋ List your straw</button>
+                        <button className="button-light" onClick={() => setPage("machines")}>Find a machine ↗</button>
+                      </div>
+                    </div>
+                    <div className="role-hero-visual farmer-visual"><span>🌾</span><small>YOUR FIELD<br/>YOUR HARVEST<br/>YOUR MARKET</small></div>
+                  </div>
+                  <div className="role-summary-grid">
+                    <article className="role-summary-card"><span className="summary-icon green">▤</span><small>My straw listings</small><strong>{ownStraw.length}</strong><span>{ownStraw.filter((item) => item.status === "active").length} currently active</span></article>
+                    <article className="role-summary-card"><span className="summary-icon gold">↗</span><small>Buyer requests</small><strong>{pendingOrders.length}</strong><span>Waiting for your response</span></article>
+                    <article className="role-summary-card"><span className="summary-icon blue">🚜</span><small>Machine bookings</small><strong>{bookings.filter((item) => item.renter_id === profile.id).length}</strong><span>Equipment requests you made</span></article>
+                  </div>
+                  <div className="role-content-grid">
+                    <section className="role-panel">
+                      <div className="role-panel-head"><div><span className="card-kicker">INCOMING FROM BUYERS</span><h2>Buyer requests</h2></div><button className="inline-link" onClick={() => setPage("requests")}>Manage orders →</button></div>
+                      {orders.length ? orders.slice(0, 4).map((item) => {
+                        const listing = straw.find((entry) => entry.id === item.listing_id);
+                        return <div className="role-record" key={item.id}><span className="record-icon">🌾</span><div><strong>{listing?.title || "Your straw listing"}</strong><small>{Number(item.quantity_tonnes).toLocaleString("en-IN")} tonnes · {money(item.agreed_price_per_tonne)} / tonne</small></div><span className={"status-pill " + item.status}>{item.status.replaceAll("_", " ")}</span></div>;
+                      }) : <div className="role-empty"><span>📭</span><strong>No buyer requests yet</strong><p>When a biogas plant requests your straw, the order will appear here.</p></div>}
+                    </section>
+                    <section className="role-panel">
+                      <div className="role-panel-head"><div><span className="card-kicker">YOUR HARVEST INVENTORY</span><h2>My straw listings</h2></div><button className="inline-link" onClick={() => setPage("listings")}>View all →</button></div>
+                      {ownStraw.length ? ownStraw.slice(0, 4).map((item) => <div className="role-record" key={item.id}><span className="record-icon">🌾</span><div><strong>{item.title}</strong><small>{item.district}, {item.state} · {Number(item.quantity_tonnes).toLocaleString("en-IN")} tonnes</small></div><span className={"status-pill " + item.status}>{item.status}</span></div>) : <div className="role-empty"><span>🌱</span><strong>Your first listing starts here</strong><p>Add crop type, available quantity, price and pickup location to reach buyers.</p><button className="button-primary small-button" onClick={() => setPage("listings")}>Create straw listing</button></div>}
+                    </section>
+                  </div>
+                </section>
+              ) : null}
+
+              {profile.role === "machine_owner" ? (
+                <section className="role-dashboard machine-dashboard">
+                  <div className="role-hero">
+                    <div className="role-hero-copy">
+                      <span className="role-overline">🚜 MACHINE OWNER WORKSPACE · EQUIPMENT OPERATIONS</span>
+                      <h1>Keep your machines working.</h1>
+                      <p>Show farmers what you have available, set your rental rates, and manage every booking from one place.</p>
+                      <div className="role-hero-actions">
+                        <button className="button-primary" onClick={() => setPage("listings")}>＋ List a machine</button>
+                        <button className="button-light" onClick={() => setPage("requests")}>Review bookings ↗</button>
+                      </div>
+                    </div>
+                    <div className="role-hero-visual machine-visual"><span>🚜</span><small>YOUR EQUIPMENT<br/>YOUR AVAILABILITY<br/>YOUR BOOKINGS</small></div>
+                  </div>
+                  <div className="role-summary-grid">
+                    <article className="role-summary-card"><span className="summary-icon green">🚜</span><small>My machines</small><strong>{ownMachines.length}</strong><span>Equipment in your fleet</span></article>
+                    <article className="role-summary-card"><span className="summary-icon gold">✓</span><small>Available now</small><strong>{ownMachines.filter((item) => item.available && item.status === "active").length}</strong><span>Visible to nearby farmers</span></article>
+                    <article className="role-summary-card"><span className="summary-icon blue">◷</span><small>Booking requests</small><strong>{pendingBookings.length}</strong><span>Waiting for your response</span></article>
+                  </div>
+                  <div className="role-content-grid">
+                    <section className="role-panel">
+                      <div className="role-panel-head"><div><span className="card-kicker">RENTAL ACTIVITY</span><h2>Incoming bookings</h2></div><button className="inline-link" onClick={() => setPage("requests")}>Manage bookings →</button></div>
+                      {bookings.length ? bookings.slice(0, 4).map((item) => {
+                        const machine = machines.find((entry) => entry.id === item.machine_listing_id);
+                        return <div className="role-record" key={item.id}><span className="record-icon">🚜</span><div><strong>{machine?.name || "Your machine"}</strong><small>{dateLabel(item.starts_at)} – {dateLabel(item.ends_at)}</small></div><span className={"status-pill " + item.status}>{item.status.replaceAll("_", " ")}</span></div>;
+                      }) : <div className="role-empty"><span>🗓️</span><strong>No bookings yet</strong><p>When farmers or biogas plants request your equipment, you can accept or decline it here.</p></div>}
+                    </section>
+                    <section className="role-panel">
+                      <div className="role-panel-head"><div><span className="card-kicker">YOUR EQUIPMENT</span><h2>Machine listings</h2></div><button className="inline-link" onClick={() => setPage("listings")}>Manage machines →</button></div>
+                      {ownMachines.length ? ownMachines.slice(0, 4).map((item) => <div className="role-record" key={item.id}><span className="record-icon">⚙️</span><div><strong>{item.name}</strong><small>{item.machine_type} · {item.district}, {item.state}</small></div><span className={"status-pill " + (item.available && item.status === "active" ? "active" : "inactive")}>{item.available && item.status === "active" ? "Available" : "Paused"}</span></div>) : <div className="role-empty"><span>🚜</span><strong>Add your first machine</strong><p>List your tractor, seeder, baler or other equipment with hourly or daily rates.</p><button className="button-primary small-button" onClick={() => setPage("listings")}>List a machine</button></div>}
+                    </section>
+                  </div>
+                </section>
+              ) : null}
+
+              {profile.role === "biogas_buyer" ? (
+                <section className="role-dashboard buyer-dashboard">
+                  <div className="role-hero">
+                    <div className="role-hero-copy">
+                      <span className="role-overline">🏭 BIOGAS PLANT WORKSPACE · PROCUREMENT</span>
+                      <h1>Source the straw your plant needs.</h1>
+                      <p>Discover crop residue from nearby farms, compare available quantities and prices, and keep your procurement requests moving.</p>
+                      <div className="role-hero-actions">
+                        <button className="button-primary" onClick={() => setPage("straw")}>Browse straw supply ↗</button>
+                        <button className="button-light" onClick={() => setPage("requests")}>Track purchases</button>
+                      </div>
+                    </div>
+                    <div className="role-hero-visual buyer-visual"><span>🏭</span><small>LOCAL SUPPLY<br/>CLEAR QUANTITIES<br/>READY FOR PICKUP</small></div>
+                  </div>
+                  <div className="role-summary-grid">
+                    <article className="role-summary-card"><span className="summary-icon green">🌾</span><small>Active straw listings</small><strong>{marketStraw.length}</strong><span>Available to browse</span></article>
+                    <article className="role-summary-card"><span className="summary-icon gold">⇄</span><small>My purchase requests</small><strong>{orders.filter((item) => item.buyer_id === profile.id).length}</strong><span>{pendingOrders.length} awaiting response</span></article>
+                    <article className="role-summary-card"><span className="summary-icon blue">🚜</span><small>Machines available</small><strong>{marketMachines.length}</strong><span>For farm operations</span></article>
+                  </div>
+                  <div className="role-content-grid">
+                    <section className="role-panel">
+                      <div className="role-panel-head"><div><span className="card-kicker">AVAILABLE FROM FARMERS</span><h2>Recently listed straw</h2></div><button className="inline-link" onClick={() => setPage("straw")}>Explore marketplace →</button></div>
+                      {marketStraw.length ? marketStraw.slice(0, 4).map((item) => <div className="role-record" key={item.id}><span className="record-icon">🌾</span><div><strong>{item.title}</strong><small>{item.district}, {item.state} · {Number(item.quantity_tonnes).toLocaleString("en-IN")} tonnes</small></div><strong className="record-price">{money(item.price_per_tonne)}/t</strong></div>) : <div className="role-empty"><span>🌾</span><strong>No straw listings available yet</strong><p>New farmer listings will appear here when they are published.</p></div>}
+                    </section>
+                    <section className="role-panel">
+                      <div className="role-panel-head"><div><span className="card-kicker">YOUR PROCUREMENT</span><h2>Purchase requests</h2></div><button className="inline-link" onClick={() => setPage("requests")}>View requests →</button></div>
+                      {orders.filter((item) => item.buyer_id === profile.id).length ? orders.filter((item) => item.buyer_id === profile.id).slice(0, 4).map((item) => {
+                        const listing = straw.find((entry) => entry.id === item.listing_id);
+                        return <div className="role-record" key={item.id}><span className="record-icon">⇄</span><div><strong>{listing?.title || "Straw purchase"}</strong><small>{Number(item.quantity_tonnes).toLocaleString("en-IN")} tonnes · {dateLabel(item.created_at)}</small></div><span className={"status-pill " + item.status}>{item.status.replaceAll("_", " ")}</span></div>;
+                      }) : <div className="role-empty"><span>📋</span><strong>No purchase requests yet</strong><p>Send a request from a straw listing to start tracking procurement here.</p><button className="button-primary small-button" onClick={() => setPage("straw")}>Find straw</button></div>}
+                    </section>
+                  </div>
+                </section>
+              ) : null}
+
+              <div className="section-heading recent-heading"><div><span className="card-kicker">RECENT UPDATES</span><h2>{profile.role === "farmer" ? "Farm notifications" : profile.role === "machine_owner" ? "Equipment notifications" : "Procurement notifications"}</h2></div><button className="inline-link" onClick={() => setPage("requests")}>View activity →</button></div>
               <div className="notice-list">
-                {notifications.length ? notifications.slice(0, 4).map((item) => <div className={"notice-item " + (!item.read_at ? "unread" : "")} key={item.id}><span className="notice-dot" /><div><strong>{item.title}</strong><p>{item.body}</p><small>{dateLabel(item.created_at)}</small></div>{!item.read_at ? <button onClick={() => markNotificationRead(item.id)}>Mark read</button> : null}</div>) : <div className="empty-inline"><span>✳</span><p>No notifications yet. Order and booking updates will show up here.</p></div>}
+                {notifications.length ? notifications.slice(0, 4).map((item) => <div className={"notice-item " + (!item.read_at ? "unread" : "")} key={item.id}><span className="notice-dot" /><div><strong>{item.title}</strong><p>{item.body}</p><small>{dateLabel(item.created_at)}</small></div>{!item.read_at ? <button onClick={() => markNotificationRead(item.id)}>Mark read</button> : null}</div>) : <div className="empty-inline"><span>✳</span><p>No notifications yet. Updates about your {profile.role === "farmer" ? "straw listings and buyer orders" : profile.role === "machine_owner" ? "machine listings and rental bookings" : "purchase requests and suppliers"} will appear here.</p></div>}
               </div>
             </>
           ) : null}
@@ -331,9 +418,9 @@ export default function Dashboard() {
 
           {page === "requests" ? (
             <>
-              <div className="page-intro"><div><span className="card-kicker">YOUR ACTIVITY</span><h1>Orders & bookings.</h1><p>Track purchase requests and equipment rentals. Owners can respond to pending requests here.</p></div></div>
-              <div className="requests-columns"><section className="request-panel"><div className="request-panel-head"><h2>Straw orders</h2><span>{orders.length}</span></div>{orders.length ? orders.map((item) => { const listing = straw.find((entry) => entry.id === item.listing_id); const ownerView = profile.role === "farmer"; return <div className="request-item" key={item.id}><div className="request-item-head"><strong>{listing?.title || "Straw listing"}</strong><span className={"status-pill " + item.status}>{item.status.replaceAll("_", " ")}</span></div><p>{Number(item.quantity_tonnes).toLocaleString("en-IN")} tonnes · {money(item.agreed_price_per_tonne)} / tonne</p><small>Requested {dateLabel(item.created_at)}</small>{ownerView && item.status === "requested" ? <div className="request-actions"><button onClick={() => changeOrderStatus(item.id, "accepted")}>Accept order</button><button className="reject" onClick={() => changeOrderStatus(item.id, "rejected")}>Decline</button></div> : null}{ownerView && item.status === "accepted" ? <div className="request-actions"><button onClick={() => changeOrderStatus(item.id, "ready_for_pickup")}>Mark ready for pickup</button><button className="reject" onClick={() => changeOrderStatus(item.id, "cancelled")}>Cancel</button></div> : null}{ownerView && item.status === "ready_for_pickup" ? <div className="request-actions"><button onClick={() => changeOrderStatus(item.id, "completed")}>Mark completed</button></div> : null}</div>; }) : <div className="empty-inline"><span>▤</span><p>No straw orders yet.</p></div>}</section>
-                <section className="request-panel"><div className="request-panel-head"><h2>Machine bookings</h2><span>{bookings.length}</span></div>{bookings.length ? bookings.map((item) => { const machine = machines.find((entry) => entry.id === item.machine_listing_id); const ownerView = profile.role === "machine_owner"; return <div className="request-item" key={item.id}><div className="request-item-head"><strong>{machine?.name || "Machine listing"}</strong><span className={"status-pill " + item.status}>{item.status.replaceAll("_", " ")}</span></div><p>{dateLabel(item.starts_at)} – {dateLabel(item.ends_at)}</p><small>{item.quoted_total == null ? "Quote pending" : "Quoted total: " + money(item.quoted_total)}</small>{ownerView && item.status === "requested" ? <div className="request-actions"><button onClick={() => changeBookingStatus(item.id, "accepted")}>Accept booking</button><button className="reject" onClick={() => changeBookingStatus(item.id, "rejected")}>Decline</button></div> : null}{ownerView && item.status === "accepted" ? <div className="request-actions"><button onClick={() => changeBookingStatus(item.id, "in_progress")}>Start rental</button><button className="reject" onClick={() => changeBookingStatus(item.id, "cancelled")}>Cancel</button></div> : null}{ownerView && item.status === "in_progress" ? <div className="request-actions"><button onClick={() => changeBookingStatus(item.id, "completed")}>Mark completed</button></div> : null}</div>; }) : <div className="empty-inline"><span>🚜</span><p>No machine bookings yet.</p></div>}</section></div>
+              <div className="page-intro"><div><span className="card-kicker">YOUR ACTIVITY</span><h1>{profile.role === "farmer" ? "Buyer orders." : profile.role === "machine_owner" ? "Rental bookings." : "Purchase requests."}</h1><p>{profile.role === "farmer" ? "Review orders for your straw, accept a buyer and prepare the load for pickup." : profile.role === "machine_owner" ? "Review rental requests for your equipment and manage active bookings." : "Track straw purchases and machine bookings placed by your plant."}</p></div></div>
+              <div className="requests-columns">{profile.role !== "machine_owner" ? <section className="request-panel"><div className="request-panel-head"><h2>Straw orders</h2><span>{orders.length}</span></div>{orders.length ? orders.map((item) => { const listing = straw.find((entry) => entry.id === item.listing_id); const ownerView = profile.role === "farmer"; return <div className="request-item" key={item.id}><div className="request-item-head"><strong>{listing?.title || "Straw listing"}</strong><span className={"status-pill " + item.status}>{item.status.replaceAll("_", " ")}</span></div><p>{Number(item.quantity_tonnes).toLocaleString("en-IN")} tonnes · {money(item.agreed_price_per_tonne)} / tonne</p><small>Requested {dateLabel(item.created_at)}</small>{ownerView && item.status === "requested" ? <div className="request-actions"><button onClick={() => changeOrderStatus(item.id, "accepted")}>Accept order</button><button className="reject" onClick={() => changeOrderStatus(item.id, "rejected")}>Decline</button></div> : null}{ownerView && item.status === "accepted" ? <div className="request-actions"><button onClick={() => changeOrderStatus(item.id, "ready_for_pickup")}>Mark ready for pickup</button><button className="reject" onClick={() => changeOrderStatus(item.id, "cancelled")}>Cancel</button></div> : null}{ownerView && item.status === "ready_for_pickup" ? <div className="request-actions"><button onClick={() => changeOrderStatus(item.id, "completed")}>Mark completed</button></div> : null}</div>; }) : <div className="empty-inline"><span>▤</span><p>No straw orders yet.</p></div>}</section> : null}
+                {profile.role !== "farmer" || bookings.some((item) => item.renter_id === profile.id) ? <section className="request-panel"><div className="request-panel-head"><h2>{profile.role === "machine_owner" ? "Incoming machine bookings" : "Machine bookings"}</h2><span>{bookings.length}</span></div>{(profile.role === "machine_owner" ? bookings : bookings.filter((item) => item.renter_id === profile.id)).length ? (profile.role === "machine_owner" ? bookings : bookings.filter((item) => item.renter_id === profile.id)).map((item) => { const machine = machines.find((entry) => entry.id === item.machine_listing_id); const ownerView = profile.role === "machine_owner"; return <div className="request-item" key={item.id}><div className="request-item-head"><strong>{machine?.name || "Machine listing"}</strong><span className={"status-pill " + item.status}>{item.status.replaceAll("_", " ")}</span></div><p>{dateLabel(item.starts_at)} – {dateLabel(item.ends_at)}</p><small>{item.quoted_total == null ? "Quote pending" : "Quoted total: " + money(item.quoted_total)}</small>{ownerView && item.status === "requested" ? <div className="request-actions"><button onClick={() => changeBookingStatus(item.id, "accepted")}>Accept booking</button><button className="reject" onClick={() => changeBookingStatus(item.id, "rejected")}>Decline</button></div> : null}{ownerView && item.status === "accepted" ? <div className="request-actions"><button onClick={() => changeBookingStatus(item.id, "in_progress")}>Start rental</button><button className="reject" onClick={() => changeBookingStatus(item.id, "cancelled")}>Cancel</button></div> : null}{ownerView && item.status === "in_progress" ? <div className="request-actions"><button onClick={() => changeBookingStatus(item.id, "completed")}>Mark completed</button></div> : null}</div>; }) : <div className="empty-inline"><span>🚜</span><p>{profile.role === "machine_owner" ? "No farmers have requested your equipment yet." : "You have not requested any machine bookings yet."}</p></div>}</section> : null}</div>
             </>
           ) : null}
 

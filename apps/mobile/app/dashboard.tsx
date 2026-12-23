@@ -171,21 +171,53 @@ export default function Dashboard() {
       <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
         {message ? <Pressable onPress={() => setMessage("")} style={s.message}><Text style={s.messageText}>{message}  ×</Text></Pressable> : null}
         {tab === "overview" ? <>
-          <Text style={s.kicker}>YOUR FARM NETWORK</Text>
-          <Text style={s.title}>Good to have you here{profile.full_name ? ", " + profile.full_name.split(" ")[0] : ""}.</Text>
-          <Text style={s.body}>{profile.role === "farmer" ? "Put your crop residue to work and manage your farm listings." : profile.role === "machine_owner" ? "List equipment and manage your incoming rental requests." : "Find straw suppliers and farm machinery for your operations."}</Text>
-          <View style={s.stats}>
-            <View style={s.stat}><Text style={s.statLabel}>{profile.role === "farmer" ? "My straw listings" : profile.role === "machine_owner" ? "My machines" : "Straw available"}</Text><Text style={s.statValue}>{profile.role === "farmer" ? ownStraw.length : profile.role === "machine_owner" ? ownMachines.length : marketStraw.length}</Text></View>
-            <View style={s.stat}><Text style={s.statLabel}>Machines to rent</Text><Text style={s.statValue}>{marketMachines.length}</Text></View>
-            <View style={s.stat}><Text style={s.statLabel}>Pending requests</Text><Text style={s.statValue}>{orders.filter(x => x.status === "requested").length + bookings.filter(x => x.status === "requested").length}</Text></View>
-            <View style={s.stat}><Text style={s.statLabel}>My activity</Text><Text style={s.statValue}>{orders.filter(x => x.buyer_id === profile.id).length + bookings.filter(x => x.renter_id === profile.id).length}</Text></View>
-          </View>
-          <Text style={s.sectionTitle}>Quick actions</Text>
-          {profile.role === "farmer" ? <Pressable style={s.quick} onPress={() => setTab("listings")}><Text style={s.quickIcon}>＋</Text><View style={s.quickCopy}><Text style={s.quickTitle}>List your straw</Text><Text style={s.quickHint}>Offer crop residue to nearby buyers.</Text></View></Pressable> : null}
-          {profile.role === "machine_owner" ? <Pressable style={s.quick} onPress={() => setTab("listings")}><Text style={s.quickIcon}>＋</Text><View style={s.quickCopy}><Text style={s.quickTitle}>List a machine</Text><Text style={s.quickHint}>Make your equipment available for rent.</Text></View></Pressable> : null}
-          {profile.role === "biogas_buyer" ? <Pressable style={s.quick} onPress={() => setTab("straw")}><Text style={s.quickIcon}>⌕</Text><View style={s.quickCopy}><Text style={s.quickTitle}>Find straw</Text><Text style={s.quickHint}>Browse crop-residue listings.</Text></View></Pressable> : null}
-          {profile.role !== "machine_owner" ? <Pressable style={s.quick} onPress={() => setTab("machines")}><Text style={s.quickIcon}>🚜</Text><View style={s.quickCopy}><Text style={s.quickTitle}>Find farm machinery</Text><Text style={s.quickHint}>Explore equipment available nearby.</Text></View></Pressable> : null}
-          <Pressable style={s.quick} onPress={() => setTab("activity")}><Text style={s.quickIcon}>⇄</Text><View style={s.quickCopy}><Text style={s.quickTitle}>Track orders and bookings</Text><Text style={s.quickHint}>Review requests and their status.</Text></View></Pressable>
+          {profile.role === "farmer" ? <>
+            <Text style={s.kicker}>🌾 FARMER WORKSPACE · FIELD OPERATIONS</Text>
+            <Text style={s.title}>Make your harvest work harder.</Text>
+            <Text style={s.body}>Sell leftover straw to nearby buyers and find the machinery your farm needs.</Text>
+            <View style={s.heroActionRow}><Pressable style={s.primaryHeroButton} onPress={() => setTab("listings")}><Text style={s.primaryText}>＋ List your straw</Text></Pressable><Pressable style={s.secondaryHeroButton} onPress={() => setTab("machines")}><Text style={s.secondaryHeroText}>Find machines</Text></Pressable></View>
+            <View style={s.stats}>
+              <View style={s.stat}><Text style={s.statLabel}>My straw listings</Text><Text style={s.statValue}>{ownStraw.length}</Text><Text style={s.statFoot}>{ownStraw.filter(x => x.status === "active").length} active</Text></View>
+              <View style={s.stat}><Text style={s.statLabel}>Buyer requests</Text><Text style={s.statValue}>{orders.filter(x => x.status === "requested").length}</Text><Text style={s.statFoot}>Need your response</Text></View>
+              <View style={s.stat}><Text style={s.statLabel}>Machine bookings</Text><Text style={s.statValue}>{bookings.filter(x => x.renter_id === profile.id).length}</Text><Text style={s.statFoot}>Requested by you</Text></View>
+            </View>
+            <Text style={s.sectionTitle}>Your latest straw listings</Text>
+            {ownStraw.slice(0,3).map(item => <View style={s.card} key={item.id}><Text style={s.cardTitle}>{item.title}</Text><Text style={s.subtle}>{item.crop_type} · {item.district}, {item.state}</Text><Text style={s.status}>{item.status} · {item.quantity_tonnes} tonnes</Text></View>)}
+            {!ownStraw.length ? <View style={s.emptyPanel}><Text style={s.emptyIcon}>🌱</Text><Text style={s.quickTitle}>Your first listing starts here</Text><Text style={s.empty}>Add your available straw so biogas buyers can find it.</Text><Pressable style={s.primary} onPress={() => setTab("listings")}><Text style={s.primaryText}>Create straw listing</Text></Pressable></View> : null}
+            <Pressable style={s.quick} onPress={() => setTab("activity")}><Text style={s.quickIcon}>⇄</Text><View style={s.quickCopy}><Text style={s.quickTitle}>Review buyer orders</Text><Text style={s.quickHint}>Accept requests and prepare straw for pickup.</Text></View></Pressable>
+          </> : null}
+
+          {profile.role === "machine_owner" ? <>
+            <Text style={s.kicker}>🚜 MACHINE OWNER WORKSPACE · EQUIPMENT</Text>
+            <Text style={s.title}>Keep your machines working.</Text>
+            <Text style={s.body}>Manage your equipment listings, rental rates and incoming bookings.</Text>
+            <Pressable style={s.primaryHeroButton} onPress={() => setTab("listings")}><Text style={s.primaryText}>＋ List a machine</Text></Pressable>
+            <View style={s.stats}>
+              <View style={s.stat}><Text style={s.statLabel}>My machines</Text><Text style={s.statValue}>{ownMachines.length}</Text><Text style={s.statFoot}>In your fleet</Text></View>
+              <View style={s.stat}><Text style={s.statLabel}>Available now</Text><Text style={s.statValue}>{ownMachines.filter(x => x.status === "active" && x.available).length}</Text><Text style={s.statFoot}>Visible to farmers</Text></View>
+              <View style={s.stat}><Text style={s.statLabel}>Booking requests</Text><Text style={s.statValue}>{bookings.filter(x => x.status === "requested").length}</Text><Text style={s.statFoot}>Need your response</Text></View>
+            </View>
+            <Text style={s.sectionTitle}>Your equipment</Text>
+            {ownMachines.slice(0,4).map(item => <View style={s.card} key={item.id}><Text style={s.cardTitle}>{item.name}</Text><Text style={s.subtle}>{item.machine_type} · {item.district}, {item.state}</Text><Text style={s.status}>{item.available ? "Available" : "Unavailable"}</Text></View>)}
+            {!ownMachines.length ? <View style={s.emptyPanel}><Text style={s.emptyIcon}>🚜</Text><Text style={s.quickTitle}>Add your first machine</Text><Text style={s.empty}>List your tractor, seeder, baler or other agricultural equipment.</Text><Pressable style={s.primary} onPress={() => setTab("listings")}><Text style={s.primaryText}>List a machine</Text></Pressable></View> : null}
+            <Pressable style={s.quick} onPress={() => setTab("activity")}><Text style={s.quickIcon}>◷</Text><View style={s.quickCopy}><Text style={s.quickTitle}>Rental bookings</Text><Text style={s.quickHint}>Accept, decline and update rental requests.</Text></View></Pressable>
+          </> : null}
+
+          {profile.role === "biogas_buyer" ? <>
+            <Text style={s.kicker}>🏭 BIOGAS PLANT WORKSPACE · PROCUREMENT</Text>
+            <Text style={s.title}>Source the straw your plant needs.</Text>
+            <Text style={s.body}>Compare local straw supply, send purchase requests and track procurement.</Text>
+            <Pressable style={s.primaryHeroButton} onPress={() => setTab("straw")}><Text style={s.primaryText}>Browse straw supply ↗</Text></Pressable>
+            <View style={s.stats}>
+              <View style={s.stat}><Text style={s.statLabel}>Active straw listings</Text><Text style={s.statValue}>{marketStraw.length}</Text><Text style={s.statFoot}>Available to browse</Text></View>
+              <View style={s.stat}><Text style={s.statLabel}>My purchase requests</Text><Text style={s.statValue}>{orders.filter(x => x.buyer_id === profile.id).length}</Text><Text style={s.statFoot}>Sent by your plant</Text></View>
+              <View style={s.stat}><Text style={s.statLabel}>Machines available</Text><Text style={s.statValue}>{marketMachines.length}</Text><Text style={s.statFoot}>For farm operations</Text></View>
+            </View>
+            <Text style={s.sectionTitle}>Recently listed straw</Text>
+            {marketStraw.slice(0,4).map(item => <View style={s.card} key={item.id}><Text style={s.cardTitle}>{item.title}</Text><Text style={s.subtle}>{item.district}, {item.state} · {item.quantity_tonnes} tonnes</Text><Text style={s.status}>{cash(item.price_per_tonne)} / tonne</Text></View>)}
+            {!marketStraw.length ? <View style={s.emptyPanel}><Text style={s.emptyIcon}>🌾</Text><Text style={s.quickTitle}>No straw supply yet</Text><Text style={s.empty}>Farmer listings will appear here when they are published.</Text></View> : null}
+            <Pressable style={s.quick} onPress={() => setTab("activity")}><Text style={s.quickIcon}>⇄</Text><View style={s.quickCopy}><Text style={s.quickTitle}>Track purchase requests</Text><Text style={s.quickHint}>Follow your straw orders and machine bookings.</Text></View></Pressable>
+          </> : null}
         </> : null}
 
         {tab === "straw" || (tab === "listings" && profile.role === "farmer") ? <>
@@ -261,6 +293,13 @@ const s = StyleSheet.create({
   statLabel: { color: "#778378", fontSize: 9 },
   statValue: { color: "#17271f", fontSize: 25, fontWeight: "800", marginTop: 7 },
   sectionTitle: { color: "#17271f", fontSize: 15, fontWeight: "800", marginTop: 22, marginBottom: 10 },
+  heroActionRow: { flexDirection: "row", gap: 8, marginTop: 16, flexWrap: "wrap" },
+  primaryHeroButton: { flex: 1, minWidth: 145, backgroundColor: "#286344", borderRadius: 9, alignItems: "center", justifyContent: "center", paddingVertical: 13, paddingHorizontal: 12 },
+  secondaryHeroButton: { flex: 1, minWidth: 125, borderWidth: 1, borderColor: "#dfe7dc", borderRadius: 9, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", paddingVertical: 12, paddingHorizontal: 10 },
+  secondaryHeroText: { color: "#48644d", fontSize: 10, fontWeight: "800" },
+  statFoot: { color: "#8a988b", fontSize: 9, marginTop: 5 },
+  emptyPanel: { padding: 18, borderRadius: 13, borderWidth: 1, borderColor: "#e2eade", backgroundColor: "#fff", marginTop: 12, alignItems: "center" },
+  emptyIcon: { fontSize: 25, marginBottom: 8 },
   quick: { flexDirection: "row", alignItems: "center", gap: 12, padding: 13, backgroundColor: "#fff", borderWidth: 1, borderColor: "#e7ece5", borderRadius: 12, marginBottom: 9 },
   quickIcon: { width: 34, height: 34, overflow: "hidden", textAlign: "center", textAlignVertical: "center", backgroundColor: "#eff5ec", borderRadius: 9, color: "#286344", fontSize: 18 },
   quickCopy: { flex: 1, gap: 3 },
